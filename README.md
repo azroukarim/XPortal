@@ -6,6 +6,13 @@
 wget -q "--no-check-certificate" https://raw.githubusercontent.com/azroukarim/XPortal/refs/heads/main/installer.sh -O - | /bin/sh
 
 ```
+
+### ➤ WQHD (2560x1440) - ARM + Python 3.14
+The installer detects WQHD mode automatically. To force the WQHD build:
+```bash
+wget -q "--no-check-certificate" https://raw.githubusercontent.com/azroukarim/XPortal/refs/heads/main/installer.sh -O - | /bin/sh -s wqhd
+```
+
 ### ➤ add stalker && xtream server  Openwebif plugin : ipadresse:port > example 192.168.0.205:7080
 
 

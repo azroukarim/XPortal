@@ -68,6 +68,39 @@ if [ "$FOUND" != "1" ]; then
     exit 1
 fi
 
+# 3b. Detect WQHD build (ARM + Python 3.14 only)
+# Can be forced with: sh installer.sh wqhd   or   XPORTAL_WQHD=1
+WQHD_REQUEST=0
+case "$1" in
+    wqhd|--wqhd) WQHD_REQUEST=1 ;;
+esac
+[ "$XPORTAL_WQHD" = "1" ] && WQHD_REQUEST=1
+
+USE_WQHD=0
+if [ "$ARCH" = "arm" ] && [ "$PY_VER" = "3.14" ]; then
+    if [ "$WQHD_REQUEST" = "1" ]; then
+        USE_WQHD=1
+    else
+        # Auto-detect 2560x1440 (WQHD) framebuffer / video mode
+        FB_SIZE=$(cat /sys/class/graphics/fb0/virtual_size 2>/dev/null)
+        VIDEO_MODE=$(cat /proc/stb/video/videomode 2>/dev/null)
+        case "$FB_SIZE" in
+            2560,1440*) USE_WQHD=1 ;;
+        esac
+        case "$VIDEO_MODE" in
+            *2560*1440*|*wqhd*|*WQHD*) USE_WQHD=1 ;;
+        esac
+    fi
+elif [ "$WQHD_REQUEST" = "1" ]; then
+    echo -e "${RED}✘ Error: WQHD build is only available for arm with Python 3.14.${NC}"
+    exit 1
+fi
+
+if [ "$USE_WQHD" = "1" ]; then
+    echo -e "  ${GREEN}✔ WQHD (2560x1440) build selected${NC}"
+    echo ""
+fi
+
 # 4. Install Dependencies
 echo -e "${BLUE}[1/6] Installing dependencies...${NC}"
 opkg update >/dev/null 2>&1
@@ -85,7 +118,11 @@ done
 
 # 5. Prepare Download URLs
 PY_TAG=$(echo "$PY_VER" | tr '.' '_')
-FILE_NAME="XPortal-${ARCH}-py${PY_TAG}.tar.gz"
+if [ "$USE_WQHD" = "1" ]; then
+    FILE_NAME="XPortal-WQHD-arm-py3_14.tar.gz"
+else
+    FILE_NAME="XPortal-${ARCH}-py${PY_TAG}.tar.gz"
+fi
 DOWNLOAD_URL="$BASE_URL/$FILE_NAME"
 
 TAR_FILE="XPortal.tar.gz"
